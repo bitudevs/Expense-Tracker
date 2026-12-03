@@ -1,6 +1,6 @@
 {
- "name": "Expense Tracker",
- "short_name": "Expenses",
+ "name": "Expenses Tracker by Bitupan",
+ "short_name": "Expenses Bitupan",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
