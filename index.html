@@ -56,8 +56,6 @@ button.p{background:linear-gradient(135deg,#1f6f5c,#2d9a7f)}
 .er{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:14px}
 [data-ent]{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .row.sel{background:color-mix(in srgb,var(--ac) 22%,transparent);border-radius:10px;margin:0 -8px;padding-left:8px;padding-right:8px}
-.selbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;background:var(--ac);color:#fff;border-radius:14px;padding:8px 10px;margin-bottom:10px;box-shadow:0 4px 12px rgba(0,0,0,.25)}
-.selbar button{width:auto;padding:7px 12px;font-size:14px;background:rgba(255,255,255,.22);color:#fff;border:0}
 .esel{padding:10px 8px;border-radius:10px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .esel.sel{background:color-mix(in srgb,var(--ac) 18%,transparent)}
 .selbar{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:8px 12px;margin-bottom:10px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
@@ -74,6 +72,10 @@ nav{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--cd);box-s
 nav button{transition:none}nav button.on{box-shadow:none}
 body{background:var(--bg)}
 button:active{transform:none}
+.selbar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;background:var(--cd);color:var(--tx);border:1px solid var(--bd);border-radius:14px;padding:8px 12px;margin-bottom:10px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.selbar span{display:flex;gap:6px}.selbar button{width:auto;padding:7px 12px;font-size:14px}
+.dh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding-bottom:6px;border-bottom:2px solid color-mix(in srgb,var(--ac) 35%,transparent);margin-bottom:2px}
+.dh .mu{font-size:12px}
 </style></head><body>
 <main>
 <div class="top"><span class="logo">💰</span><div><b>Expense Tracker</b><div class="mu">Know where every rupee goes</div></div></div>
@@ -145,6 +147,15 @@ function runAuto0(){
 let navT=0;
 function goTab(k){try{document.activeElement.blur()}catch(x){}addG=null;newGrp=false;SEL.clear();tab=k;bedit=false;edit=false;render();window.scrollTo(0,0)}
 document.addEventListener("pointerdown",e=>{const b=e.target.closest("nav button");if(!b)return;navT=Date.now();goTab(b.dataset.tab)});
+function editBox(k){const[a,id]=k.split(":");const x=S[a].find(z=>z.id==id);if(!x)return;const E=a=="exp";
+ const opts=groups().map(g=>`<optgroup label="${esc(g)}">`+S.bud.filter(b=>b.g==g).map(b=>`<option value="${b.id}" ${b.id==x.i?"selected":""}>${esc(b.n)}</option>`).join("")+"</optgroup>").join("")+(E&&!bn(x.i)?`<option value="${x.i}" selected>(deleted item)</option>`:"");
+ const o=document.createElement("div");o.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9;overflow:auto;padding:16px";
+ o.innerHTML=`<div class="cd" style="max-width:420px;margin:30px auto"><b>Edit ${E?"expense":"income"}</b><label>Date</label><input type="date" id="ed_d" value="${x.d}"><label>${E?"Item":"Source"}</label>${E?`<select id="ed_i">${opts}</select>`:`<input id="ed_i" value="${esc(x.s)}">`}<label>Amount (₹)</label><input id="ed_a" type="number" inputmode="decimal" value="${x.a}"><label>Note</label><input id="ed_n" value="${esc(x.n||"")}"><div class="seg" style="margin-top:14px"><button class="s" id="ed_s" style="flex:1;background:var(--ac);color:#fff;border:0">Save</button><button class="s" id="ed_c" style="flex:1">Cancel</button></div></div>`;
+ document.body.appendChild(o);const q=s=>o.querySelector(s);q("#ed_c").onclick=()=>o.remove();
+ q("#ed_s").onclick=()=>{const d=q("#ed_d").value,am=parseFloat(q("#ed_a").value),v=q("#ed_i").value.trim();
+  if(!d||!(am>0))return alert("Enter a date and an amount");
+  if(E)x.i=+v;else{if(!v)return alert("Enter a source");x.s=v}
+  x.d=d;x.a=am;x.n=q("#ed_n").value;save();SEL.clear();mon=d.slice(0,7);o.remove();render()}}
 function ents(id){
  const L=S.exp.filter(x=>x.i==id&&x.d.startsWith(mon)).sort((a,b)=>b.d.localeCompare(a.d));
  const dt=d=>new Date(d+"T00:00").toLocaleDateString("en-IN",{day:"2-digit",month:"short"});
@@ -165,9 +176,18 @@ function vRep(){
  $("v").innerHTML=h;
 }
 function vHis(){
- const rows=[...S.inc.filter(x=>x.d.startsWith(mon)).map(x=>({...x,t:"inc",l:x.s})),...S.exp.filter(x=>x.d.startsWith(mon)).map(x=>({...x,t:"exp",l:(bn(x.i)||{n:"(deleted item)"}).n}))].sort((a,b)=>b.d.localeCompare(a.d));
- const bar=SEL.size?`<div class="selbar"><b>${SEL.size} selected</b><span><button class="s" id="sdel" style="background:var(--bad);color:#fff;border:0">🗑 Delete</button> <button class="s" id="scx">Cancel</button></span></div>`:"";
- $("v").innerHTML=bar+`<div class="cd">`+(rows.length?rows.map(x=>{const k=x.t+":"+x.id,on=SEL.has(k);return `<div class="row esel ${on?"sel":""}" data-sel="${k}"><span>${on?"✅ ":""}${esc(x.l)}<br><span class="mu">${x.d}${x.n?" · "+esc(x.n):""}</span></span><span><b class="${x.t=="inc"?"ok":""}">${x.t=="inc"?"+":"−"}${f(x.a)}</b></span></div>`}).join("")+`<p class="mu" style="margin:10px 0 0;text-align:center">Press and hold an entry to select it</p>`:`<p class="mu">No entries this month.</p>`)+`</div>`;
+ const all=[...S.inc.filter(x=>x.d.startsWith(mon)).map(x=>({...x,t:"inc",l:x.s})),...S.exp.filter(x=>x.d.startsWith(mon)).map(x=>({...x,t:"exp",l:(bn(x.i)||{n:"(deleted item)"}).n}))].reverse().sort((a,b)=>b.d.localeCompare(a.d));
+ const n=SEL.size,k1=[...SEL][0];
+ const bar=n?`<div class="selbar"><b>${n} selected</b><span>${n==1?`<button id="sedit" style="background:var(--ac);color:#fff;border:0">✏️ Edit</button>`:""}<button id="sdel" style="background:var(--bad);color:#fff;border:0">🗑 Delete</button><button id="scx">Cancel</button></span></div>`:"";
+ const mi=sumM(S.inc),ms=sumM(S.exp);
+ const days={};all.forEach(x=>(days[x.d]=days[x.d]||[]).push(x));
+ let h=bar+`<div class="cd" style="display:flex;justify-content:space-around;text-align:center"><div><div class="mu">Income</div><b class="ok">${f(mi)}</b></div><div><div class="mu">Spent</div><b>${f(ms)}</b></div><div><div class="mu">Net</div><b class="${mi-ms<0?"bad":"ok"}">${f(mi-ms)}</b></div></div>`;
+ if(!all.length)return $("v").innerHTML=h+`<div class="cd"><p class="mu" style="margin:0">No entries this month.</p></div>`;
+ Object.keys(days).sort().reverse().forEach(d=>{const L=days[d],ds=L.filter(x=>x.t=="exp").reduce((s,x)=>s+x.a,0),di=L.filter(x=>x.t=="inc").reduce((s,x)=>s+x.a,0);
+  const lab=new Date(d+"T00:00").toLocaleDateString("en-IN",{weekday:"short",day:"2-digit",month:"short"});
+  h+=`<div class="cd"><div class="dh"><b>${lab}</b><span class="mu">${ds?"Spent "+f(ds):""}${ds&&di?" · ":""}${di?"Income "+f(di):""}</span></div>`+
+  L.map(x=>{const k=x.t+":"+x.id,on=SEL.has(k);return `<div class="row esel ${on?"sel":""}" data-sel="${k}"><span>${on?"✅ ":""}${esc(x.l)}${x.n?`<br><span class="mu">${esc(x.n)}</span>`:""}</span><span><b class="${x.t=="inc"?"ok":""}">${x.t=="inc"?"+":"−"}${f(x.a)}</b></span></div>`}).join("")+`</div>`});
+ $("v").innerHTML=h+`<p class="mu" style="text-align:center">Press and hold an entry to select it, then Edit or Delete</p>`;
 }
 function vBud(){
  const tot=S.bud.reduce((s,b)=>s+b.b,0);
@@ -209,6 +229,7 @@ document.addEventListener("click",e=>{if(lpF){lpF=false;return}
  else if(D.bd){if(confirm("Remove this item from the budget? Past entries will show as deleted item.")){S.bud=S.bud.filter(b=>b.id!=D.bd);save();render()}}
  else if(D.addto){tab="add";kind="exp";pre=D.addto;render()}
  else if(t.id=="scn"){SEL.clear();render()}
+ else if(t.id=="sedit"){const k=[...SEL][0];if(k)editBox(k)}
  else if(t.id=="sdel"){const n=SEL.size;ask(`Delete ${n} ${n>1?"entries":"entry"}? This cannot be undone.`,()=>{SEL.forEach(k=>{const[a,id]=k.split(":");S[a]=S[a].filter(x=>x.id!=id)});SEL.clear();save();render()})}
  else if(t.id=="sdel"){ask(`Delete ${SEL.size} ${SEL.size>1?"entries":"entry"}? This can't be undone.`,()=>{SEL.forEach(k=>{const[a,id]=k.split(":");S[a]=S[a].filter(x=>x.id!=id)});SEL.clear();save();render()})}
  else if(t.id=="scx"){SEL.clear();render()}
