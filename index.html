@@ -76,6 +76,10 @@ button:active{transform:none}
 .selbar span{display:flex;gap:6px}.selbar button{width:auto;padding:7px 12px;font-size:14px}
 .dh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding-bottom:6px;border-bottom:2px solid color-mix(in srgb,var(--ac) 35%,transparent);margin-bottom:2px}
 .dh .mu{font-size:12px}
+.hero{position:relative;cursor:pointer}.more{position:absolute;right:14px;top:8px;font-size:11px;opacity:.85}
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.kc{background:var(--cd);border:1px solid var(--bd);border-radius:14px;padding:10px 12px}.kc b{font-size:17px}
+.st{font-weight:700;margin-bottom:10px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
 </style></head><body>
 <main>
 <div class="top"><span class="logo">💰</span><div><b>Expense Tracker</b><div class="mu">Know where every rupee goes</div></div></div>
@@ -96,7 +100,7 @@ function flush(){if(!_d)return;_d=false;const t=performance.now();try{localStora
 const save=()=>{_d=true;clearTimeout(_t);_t=setTimeout(flush,500)};
 addEventListener("pagehide",flush);document.addEventListener("visibilitychange",()=>{if(document.hidden)flush()});
 const $=id=>document.getElementById(id);
-const f=n=>"₹"+Math.round(n).toLocaleString("en-IN");
+const f=n=>(n<0?"-":"")+"₹"+Math.abs(Math.round(n)).toLocaleString("en-IN");
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const uid=()=>Date.now()+Math.floor(Math.random()*1000);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -125,7 +129,7 @@ function vEdit(){
  `<div class="g" style="margin-top:10px"><input id="an${i}" placeholder="New item name"><input id="ab${i}" type="number" inputmode="decimal" placeholder="₹"></div><button class="s" data-ag="${i}" style="margin-top:6px">+ Add item to ${esc(g)}</button></div>`});
  h+=`<div class="cd"><b>New group</b><label>Group name</label><input id="ng2"><label>First item</label><div class="g"><input id="nn2" placeholder="Item name"><input id="nb2" type="number" inputmode="decimal" placeholder="₹"></div><button class="p" id="ag2">Add group</button></div><p class="mu">Changes save automatically. Entries of removed items show as "(deleted item)".</p>`;
  $("v").innerHTML=h}
-let keepD=null,addG=null,newGrp=false,selMon="",LP=false,LT=null,sx=0,sy=0;
+let INS=false,keepD=null,addG=null,newGrp=false,selMon="",LP=false,LT=null,sx=0,sy=0;
 function ask(msg,yes){const o=document.createElement("div");o.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9;display:flex;align-items:center;justify-content:center;padding:20px";
  o.innerHTML=`<div class="cd" style="max-width:340px;width:100%;margin:0"><b>${msg}</b><div class="seg" style="margin-top:14px"><button class="s" id="ky" style="flex:1;background:var(--bad);color:#fff;border:0">Delete</button><button class="s" id="kn" style="flex:1">Keep</button></div></div>`;
  document.body.appendChild(o);o.querySelector("#kn").onclick=()=>o.remove();o.querySelector("#ky").onclick=()=>{o.remove();yes()}}
@@ -145,7 +149,7 @@ function runAuto0(){
    const nx=new Date(y,mo,1);m=nx.getFullYear()+"-"+String(nx.getMonth()+1).padStart(2,"0")}});
  if(ch)save();return ch}
 let navT=0;
-function goTab(k){try{document.activeElement.blur()}catch(x){}addG=null;newGrp=false;SEL.clear();tab=k;bedit=false;edit=false;render();window.scrollTo(0,0)}
+function goTab(k){try{document.activeElement.blur()}catch(x){}addG=null;newGrp=false;SEL.clear();tab=k;INS=false;bedit=false;edit=false;render();window.scrollTo(0,0)}
 document.addEventListener("pointerdown",e=>{const b=e.target.closest("nav button");if(!b)return;navT=Date.now();goTab(b.dataset.tab)});
 function editBox(k){const[a,id]=k.split(":");const x=S[a].find(z=>z.id==id);if(!x)return;const E=a=="exp";
  const opts=groups().map(g=>`<optgroup label="${esc(g)}">`+S.bud.filter(b=>b.g==g).map(b=>`<option value="${b.id}" ${b.id==x.i?"selected":""}>${esc(b.n)}</option>`).join("")+"</optgroup>").join("")+(E&&!bn(x.i)?`<option value="${x.i}" selected>(deleted item)</option>`:"");
@@ -160,13 +164,51 @@ function ents(id){
  const L=S.exp.filter(x=>x.i==id&&x.d.startsWith(mon)).sort((a,b)=>b.d.localeCompare(a.d));
  const dt=d=>new Date(d+"T00:00").toLocaleDateString("en-IN",{day:"2-digit",month:"short"});
  return `<div class="ent">`+(L.length?L.map(x=>`<div class="er"><span>${dt(x.d)}${x.n?` <span class="mu">· ${esc(x.n)}</span>`:""}</span><span><b>${f(x.a)}</b></span></div>`).join("")+`<div class="er"><b>Total</b><b>${f(L.reduce((s,x)=>s+x.a,0))}</b></div>`:`<div class="mu" style="padding:4px 0">No entries this month.</div>`)+`</div>`}
-function vRep(){
+function vIns(){
+ const PX=["#1f6f5c","#3b6fd4","#c2569b","#d98a1f","#7a58c9","#d4543b"];
+ const K=n=>n>=1e5?(n/1e5).toFixed(1)+"L":n>=1000?(n/1000).toFixed(n>=1e4?0:1)+"k":String(Math.round(n));
+ const [Y,M]=mon.split("-").map(Number),dim=new Date(Y,M,0).getDate();
+ const ex=S.exp.filter(x=>x.d.startsWith(mon)),inc=sumM(S.inc),sp=sumM(S.exp);
+ const td=today(),cur=td.startsWith(mon),el=Math.max(1,cur?+td.slice(8,10):dim);
+ const per=Array(dim).fill(0);ex.forEach(x=>per[+x.d.slice(8,10)-1]+=x.a);
+ const gs=groups().map((g,i)=>({g,c:PX[i%PX.length],s:ex.filter(x=>{const b=bn(x.i);return b&&b.g==g}).reduce((s,x)=>s+x.a,0),b:S.bud.filter(b=>b.g==g).reduce((s,b)=>s+b.b,0)}));
+ const od=ex.filter(x=>!bn(x.i)).reduce((s,x)=>s+x.a,0);if(od>0)gs.push({g:"Other",c:"#9a978e",s:od,b:0});
+ const bt=S.bud.reduce((s,b)=>s+b.b,0),avg=sp/el,mx=Math.max(...per),mi=per.indexOf(mx),proj=cur?avg*dim:sp;
+ const mname=new Date(Y,M-1,1).toLocaleString("en-IN",{month:"long",year:"numeric"});
+ const kp=(l,v,c)=>`<div class="kc"><div class="mu">${l}</div><b class="${c||""}">${v}</b></div>`;
+ let h=`<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><button class="s" id="insb">‹ Back</button><b style="font-size:17px">Insights · ${mname}</b></div>`;
+ h+=`<div class="kp">${kp("💵 Income",f(inc),"ok")}${kp("🧾 Spent",f(sp))}${kp("🐷 Savings",f(inc-sp),inc-sp<0?"bad":"ok")}${kp("📈 Savings rate",inc?Math.round((inc-sp)/inc*100)+"%":"–")}${kp("📅 Avg per day",f(avg))}${kp(cur?"🔮 Projected spend":"🎯 Budget used",cur?f(proj):(bt?Math.round(sp/bt*100)+"%":"–"))}</div>`;
+ // donut
+ const C=2*Math.PI*62;let off=0;
+ const arcs=sp>0?gs.filter(x=>x.s>0).map(x=>{const L=x.s/sp*C,a=`<circle cx="90" cy="90" r="62" fill="none" stroke="${x.c}" stroke-width="26" stroke-dasharray="${L} ${C-L}" stroke-dashoffset="${-off}" transform="rotate(-90 90 90)"/>`;off+=L;return a}).join(""):`<circle cx="90" cy="90" r="62" fill="none" stroke="#9a978e55" stroke-width="26"/>`;
+ h+=`<div class="cd"><div class="st">Where the money went</div><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><svg viewBox="0 0 180 180" width="170" height="170" style="flex:none">${arcs}<text x="90" y="86" text-anchor="middle" font-size="11" style="fill:var(--mu)">Spent</text><text x="90" y="106" text-anchor="middle" font-size="17" font-weight="700" style="fill:var(--tx)">${f(sp)}</text></svg><div style="flex:1;min-width:150px">`+
+  gs.map(x=>`<div style="padding:5px 0;border-top:1px solid var(--bd)"><div style="font-size:13px"><i class="dot" style="background:${x.c}"></i>${esc(x.g)}</div><div style="margin-left:16px"><b>${f(x.s)}</b> <span class="mu">${sp?Math.round(x.s/sp*100):0}%</span></div></div>`).join("")+`</div></div></div>`;
+ // daily bars
+ const W=340,H=120,bw=W/dim,top=Math.max(mx,1),bars=per.map((v,i)=>{const bh=v/top*(H-8);return `<rect x="${(i*bw+1).toFixed(1)}" y="${(H-bh).toFixed(1)}" width="${(bw-2).toFixed(1)}" height="${Math.max(bh,v>0?2:0).toFixed(1)}" rx="2" fill="${i==mi&&mx>0?"#d98a1f":"var(--ac)"}"/>`}).join("");
+ const ay=H-avg/top*(H-8),ticks=[1,5,10,15,20,25,dim].filter((v,i,a)=>a.indexOf(v)==i).map(d=>`<text x="${((d-.5)*bw).toFixed(1)}" y="${H+13}" text-anchor="middle" font-size="9" style="fill:var(--mu)">${d}</text>`).join("");
+ h+=`<div class="cd"><div class="st">Daily spending</div><svg viewBox="0 0 ${W} ${H+16}" width="100%">${bars}${sp>0?`<line x1="0" x2="${W}" y1="${ay.toFixed(1)}" y2="${ay.toFixed(1)}" stroke="#d4543b" stroke-dasharray="4 3" stroke-width="1"/>`:""}${ticks}</svg><div class="mu" style="margin-top:4px">${mx>0?`Highest: <b>${f(mx)}</b> on ${mi+1} ${new Date(Y,M-1,1).toLocaleString("en-IN",{month:"short"})} · dashed line = daily average ${f(avg)}`:"No spending yet this month."}</div></div>`;
+ // top items
+ const bi={};ex.forEach(x=>bi[x.i]=(bi[x.i]||0)+x.a);
+ const ti=Object.entries(bi).map(([i,a])=>({b:bn(i),a})).sort((p,q)=>q.a-p.a).slice(0,8),tm=ti.length?ti[0].a:1;
+ h+=`<div class="cd"><div class="st">Top spending items</div>`+(ti.length?ti.map(t=>`<div style="margin:8px 0"><div class="row" style="border:0;padding:0"><span>${t.b?esc(t.b.n):"(deleted item)"}${t.b?` <span class="mu">${esc(t.b.g)}</span>`:""}</span><b>${f(t.a)}</b></div><div class="bar" style="margin:3px 0 0"><i style="width:${t.a/tm*100}%"></i></div></div>`).join(""):`<p class="mu">No spending yet.</p>`)+`</div>`;
+ // budget vs actual
+ h+=`<div class="cd"><div class="st">Budget vs actual</div>`+gs.filter(x=>x.b>0).map(x=>{const m=Math.max(x.b,x.s,1);return `<div style="margin:10px 0"><div class="row" style="border:0;padding:0"><b>${esc(x.g)}</b><span class="mu">${f(x.s)} of ${f(x.b)}</span></div><div class="bar" style="height:8px;margin:4px 0 2px"><i style="width:${x.b/m*100}%;background:#9a978e88"></i></div><div class="bar" style="height:8px;margin:0"><i style="width:${x.s/m*100}%;background:${x.s>x.b?"var(--bad)":x.c}"></i></div></div>`}).join("")+`<div class="mu"><i class="dot" style="background:#9a978e88"></i>Budget &nbsp; <i class="dot" style="background:var(--ac)"></i>Spent</div></div>`;
+ // 6-month trend
+ const sm=(a,m)=>a.filter(x=>x.d.startsWith(m)).reduce((s,x)=>s+x.a,0);
+ const ms=[];for(let i=5;i>=0;i--){const d=new Date(Y,M-1-i,1),k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");ms.push({l:d.toLocaleString("en-IN",{month:"short"}),i:sm(S.inc,k),s:sm(S.exp,k)})}
+ const tmx=Math.max(1,...ms.map(m=>Math.max(m.i,m.s))),gw=W/6,TH=120;
+ const tb=ms.map((m,j)=>{const x0=j*gw+gw*.12,bw2=gw*.36,hi=m.i/tmx*(TH-14),hs=m.s/tmx*(TH-14);
+  return `<rect x="${x0.toFixed(1)}" y="${(TH-hi).toFixed(1)}" width="${bw2.toFixed(1)}" height="${hi.toFixed(1)}" rx="2" fill="#2d9a7f"/><rect x="${(x0+bw2+2).toFixed(1)}" y="${(TH-hs).toFixed(1)}" width="${bw2.toFixed(1)}" height="${hs.toFixed(1)}" rx="2" fill="#d4543b"/>${m.i?`<text x="${(x0+bw2/2).toFixed(1)}" y="${(TH-hi-3).toFixed(1)}" text-anchor="middle" font-size="8" style="fill:var(--mu)">${K(m.i)}</text>`:""}${m.s?`<text x="${(x0+bw2*1.5+2).toFixed(1)}" y="${(TH-hs-3).toFixed(1)}" text-anchor="middle" font-size="8" style="fill:var(--mu)">${K(m.s)}</text>`:""}<text x="${((j+.5)*gw).toFixed(1)}" y="${TH+13}" text-anchor="middle" font-size="10" style="fill:var(--mu)">${m.l}</text>`}).join("");
+ h+=`<div class="cd"><div class="st">Last 6 months</div><svg viewBox="0 0 ${W} ${TH+18}" width="100%">${tb}</svg><div class="mu"><i class="dot" style="background:#2d9a7f"></i>Income &nbsp; <i class="dot" style="background:#d4543b"></i>Spent</div></div>`;
+ $("v").innerHTML=h;
+}
+function vRep(){if(INS)return vIns();
  const inc=sumM(S.inc),sp=sumM(S.exp),bt=S.bud.reduce((s,b)=>s+b.b,0);
  const spent={};S.exp.filter(x=>x.d.startsWith(mon)).forEach(x=>spent[x.i]=(spent[x.i]||0)+x.a);
  const pc=bt?Math.round(sp/bt*100):0,PAL=["#1f6f5c","#3b6fd4","#c2569b","#d98a1f","#7a58c9","#d4543b"];
  const emo=g=>{g=g.toLowerCase();return g.includes("commit")?"🏦":g.includes("deha")?"👧":g.includes("my")?"🧑":g.includes("home")?"🏠":"📦"};
  let h=`
- <div class="hero"><div class="ring" style="--p:${Math.min(100,pc)}"><span>${pc}%</span><small>of budget</small></div>
+ <div class="hero" data-ins="1"><span class="more">Details ›</span><div class="ring" style="--p:${Math.min(100,pc)}"><span>${pc}%</span><small>of budget</small></div>
  <div class="hs"><div><small>💵 Income</small><b>${f(inc)}</b></div><div><small>🧾 Spent</small><b>${f(sp)}</b></div><div><small>🐷 Savings</small><b class="${inc-sp<0?"neg":""}">${f(inc-sp)}</b></div><div><small>🎯 Budget left</small><b>${f(bt-sp)}</b></div></div></div>`;
  groups().forEach((g,gi)=>{const it=S.bud.filter(b=>b.g==g);const gb=it.reduce((s,b)=>s+b.b,0),gs=it.reduce((s,b)=>s+(spent[b.id]||0),0);
   h+=`<div class="cd gc" style="--c:${PAL[gi%PAL.length]}"><div class="gt"><span class="ic">${emo(g)}</span><div><b>${esc(g)}</b><div class="mu">${f(gs)} of ${f(gb)}</div></div><span class="pct">${gb?Math.round(gs/gb*100):0}%</span></div><div class="bar"><i style="width:${gb?Math.min(100,gs/gb*100):0}%;background:${gs>gb?"var(--bad)":"var(--c)"}"></i></div>`+
@@ -218,6 +260,7 @@ document.addEventListener("click",e=>{if(lpF){lpF=false;return}
  const er=e.target.closest("[data-ent]");if(er){if(SEL.size)tg(er.dataset.ent);return}
  const o=e.target.closest("[data-open]");if(o&&!e.target.closest("button")){const k=o.dataset.open;OPEN.has(k)?OPEN.delete(k):OPEN.add(k);render();return}
  const sr=e.target.closest("[data-sel]");if(sr&&!e.target.closest("button")){if(LP){LP=false;return}if(SEL.size){const k=sr.dataset.sel;SEL.has(k)?SEL.delete(k):SEL.add(k);render()}return}
+ const ih=e.target.closest("[data-ins]");if(ih&&!e.target.closest("button")){INS=true;render();window.scrollTo(0,0);return}
  const t=e.target.closest("button");if(!t)return;const D=t.dataset;
  if(D.tab){if(Date.now()-navT>600)goTab(D.tab)}
  else if(D.k){kind=D.k;render()}
@@ -229,6 +272,7 @@ document.addEventListener("click",e=>{if(lpF){lpF=false;return}
  else if(D.bd){if(confirm("Remove this item from the budget? Past entries will show as deleted item.")){S.bud=S.bud.filter(b=>b.id!=D.bd);save();render()}}
  else if(D.addto){tab="add";kind="exp";pre=D.addto;render()}
  else if(t.id=="scn"){SEL.clear();render()}
+ else if(t.id=="insb"){INS=false;render();window.scrollTo(0,0)}
  else if(t.id=="sedit"){const k=[...SEL][0];if(k)editBox(k)}
  else if(t.id=="sdel"){const n=SEL.size;ask(`Delete ${n} ${n>1?"entries":"entry"}? This cannot be undone.`,()=>{SEL.forEach(k=>{const[a,id]=k.split(":");S[a]=S[a].filter(x=>x.id!=id)});SEL.clear();save();render()})}
  else if(t.id=="sdel"){ask(`Delete ${SEL.size} ${SEL.size>1?"entries":"entry"}? This can't be undone.`,()=>{SEL.forEach(k=>{const[a,id]=k.split(":");S[a]=S[a].filter(x=>x.id!=id)});SEL.clear();save();render()})}
