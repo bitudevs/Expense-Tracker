@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#1f6f5c"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>Expense Tracker</title>
 <style>:root{--a1:#1f6f5c;--a2:#2d9a7f;--a3:#4fb59c;--ah:#237a65}
 
@@ -109,6 +109,19 @@ button:active{transform:none}
 .tf{display:flex;justify-content:space-between;align-items:center}.td{display:flex;gap:5px;align-items:center}.td i{width:7px;height:7px;border-radius:50%;background:var(--br)}.td i.on{background:var(--ac);width:18px;border-radius:4px}
 .tn{background:var(--ac)!important;color:#fff!important;border:0!important}.hl{outline:3px solid var(--ac);outline-offset:2px}
 .sm2{font-size:13px}.ib2{height:5px;background:var(--br);border-radius:3px;overflow:hidden;margin:-2px 0 10px}.ib2 i{display:block;height:100%}
+.bi{display:flex;align-items:center;gap:10px;padding:9px 0}
+.bn{flex:1;min-width:0;display:flex;flex-direction:column}.bn .nm{font-size:16px;overflow-wrap:anywhere}.rp{font-size:12px;font-weight:600;color:var(--ac);margin-top:1px}
+.bi .am{font-size:16px;white-space:nowrap}
+.ar{width:38px;height:38px;min-width:38px;padding:0;margin:0;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--mu);background:transparent;border:1.5px solid var(--bd);font-weight:400}
+.ar.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.sh{max-height:100%}
+.kb nav,.kb .tour{display:none}
+.shw{align-items:flex-start;padding:10px}
+.sh{border-radius:22px;max-height:100%;padding-bottom:18px}
+.kb .sh{padding-bottom:40vh}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{width:auto;padding:4px 12px;font-size:13px;border-radius:99px;color:var(--mu)}
+.chip.on{background:color-mix(in srgb,var(--ac) 18%,transparent);border-color:var(--ac);color:var(--ac);font-weight:600}
 </style></head><body>
 <main>
 <div class="top"><span class="logo">💰</span><div><b>Expense Tracker</b><div class="mu">Know where every rupee goes</div></div><button class="menu" id="menub" aria-label="Settings">☰</button></div>
@@ -317,12 +330,18 @@ function vHis(){
 }
 function backupCard(){return `<div class="cd"><b>Backup</b><p class="mu">Browser data can be lost if you clear site data. Copy a backup now and then.</p><p class="mu">Storage write speed: ${saveMs} ms</p><div class="seg"><button class="s" id="ex">Show backup text</button><button class="s" id="im">Restore backup</button></div></div>`}
 function addSample(){const T=[["Bills & EMIs",["Rent","EMI / Loan","Electricity","Mobile & Internet"]],["Living",["Groceries","Transport / Fuel","Eating out","Health"]],["Savings",["SIP / Savings"]],["Personal",["Shopping","Entertainment","Miscellaneous"]]];let n=uid();T.forEach(([g,a])=>a.forEach(x=>S.bud.push({id:n++,g,n:x,b:0})));save();render();toast("Sample categories added. Tap an item to set its amount.")}
-function sheetEl(html){const o=document.createElement("div");o.className="shw";o.innerHTML='<div class="sh">'+html+'</div>';o.addEventListener("click",e=>{if(e.target===o)o.remove()});document.body.appendChild(o);return o}
+let kbT=null;
+document.addEventListener("focusin",e=>{if(e.target.matches&&e.target.matches("input,select,textarea")){clearTimeout(kbT);document.body.classList.add("kb")}});
+document.addEventListener("focusout",()=>{clearTimeout(kbT);kbT=setTimeout(()=>{const a=document.activeElement;if(!(a&&a.matches&&a.matches("input,select,textarea")))document.body.classList.remove("kb")},150)});
+function sheetEl(html){const o=document.createElement("div");o.className="shw";o.innerHTML='<div class="sh">'+html+'</div>';o.addEventListener("click",e=>{if(e.target===o)o.remove()});document.body.appendChild(o);o.querySelectorAll("input").forEach(i=>i.setAttribute("autocomplete","off"));
+ const v=window.visualViewport,fit=()=>{if(!o.isConnected){if(v){v.removeEventListener("resize",fit);v.removeEventListener("scroll",fit)}return}if(v){o.style.top=v.offsetTop+"px";o.style.height=v.height+"px";o.style.bottom="auto"}};
+ if(v){v.addEventListener("resize",fit);v.addEventListener("scroll",fit)}fit();
+ o.addEventListener("focusin",e=>{const t=e.target;setTimeout(()=>{try{t.scrollIntoView({block:"center",behavior:"smooth"})}catch(x){}},320)});return o}
 function nextMonthKey(){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")}
 function itemSheet(id,opt){opt=opt||{};const it=id?bn(id):null;if(id&&!it)return;const gs=groups();
  const g0=it?it.g:(opt.group||""),on0=it?!!it.ad||!!opt.auto:false,day0=it&&it.ad?it.ad:(+today().slice(8,10)||1);
  const o=sheetEl(`<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">${it?"Edit item":"Add item"}</b><button class="s" id="sh_x">✕</button></div>
- <label>Group</label><input id="sh_g" list="sh_gl" value="${esc(g0)}" placeholder="e.g. Bills, Living, Savings"><datalist id="sh_gl">${gs.map(g=>`<option value="${esc(g)}">`).join("")}</datalist>
+ <label>Group</label><input id="sh_g" value="${esc(g0)}" placeholder="e.g. Bills, Living, Savings">${gs.length?`<div class="chips">${gs.map(g=>`<button type="button" class="chip" data-chip="${esc(g)}">${esc(g)}</button>`).join("")}</div>`:""}
  <label>Item name</label><input id="sh_n" value="${it?esc(it.n):""}" placeholder="e.g. Rent, Groceries, SIP">
  <label>Monthly budget (₹)</label><input id="sh_b" type="number" inputmode="decimal" value="${it&&it.b?it.b:""}" placeholder="0">
  <div class="ab"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>🔁 Auto repeat</b><div class="seg" style="width:140px"><button class="s ${on0?"":"on"}" id="sh_off" style="flex:1">Off</button><button class="s ${on0?"on":""}" id="sh_on" style="flex:1">On</button></div></div>
@@ -332,7 +351,7 @@ function itemSheet(id,opt){opt=opt||{};const it=id?bn(id):null;if(id&&!it)return
  const q=s=>o.querySelector(s);let on=on0;
  const setOn=v=>{on=v;q("#sh_on").classList.toggle("on",v);q("#sh_off").classList.toggle("on",!v);q("#sh_ar").classList.toggle("hide",!v)};
  const defStart=()=>{q("#sh_s").value=(+q("#sh_d").value<+today().slice(8,10))?"next":"this"};
- defStart();q("#sh_d").onchange=defStart;q("#sh_on").onclick=()=>setOn(true);q("#sh_off").onclick=()=>setOn(false);q("#sh_x").onclick=()=>o.remove();
+ defStart();q("#sh_d").onchange=defStart;const sync=()=>o.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.dataset.chip==q("#sh_g").value.trim()));o.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{q("#sh_g").value=c.dataset.chip;sync()});q("#sh_g").oninput=sync;sync();q("#sh_on").onclick=()=>setOn(true);q("#sh_off").onclick=()=>setOn(false);q("#sh_x").onclick=()=>o.remove();
  q("#sh_save").onclick=()=>{const g=q("#sh_g").value.trim(),n=q("#sh_n").value.trim(),b=parseFloat(q("#sh_b").value)||0;
   if(!g||!n)return toast("Enter a group and an item name");
   if(on&&!(b>0))return toast("Set a budget amount to use auto repeat");
@@ -353,7 +372,7 @@ function vBud(){
  <div class="cd" style="background:linear-gradient(135deg,var(--a1),var(--a3));color:#fff;border:0"><small style="opacity:.85">Total monthly budget</small><div style="font-size:26px;font-weight:700">${f(tot)}</div><small style="opacity:.85">${S.bud.length} items · 🔁 ${na} on auto repeat</small></div>`;
  groups().forEach((g,i)=>{const it=S.bud.filter(b=>b.g==g);
   h+=`<div class="cd"><div class="gh2"><b style="font-size:16px;flex:1">${esc(g)}</b><b>${f(it.reduce((s,b)=>s+b.b,0))}</b><button class="s ib" data-bg="${i}">✏️</button><button class="s ib" data-bga="${i}">＋</button></div>`+
-  it.map(b=>`<div class="bi" data-bi="${b.id}"><div class="bt"><span>${esc(b.n)}</span><b>${f(b.b)}</b></div><button class="ar ${b.ad?"on":""}" data-bar="${b.id}">🔁 ${b.ad?"Repeats on day "+b.ad:"Auto repeat"}</button></div>`).join("")+`</div>`});
+  it.map(b=>`<div class="bi" data-bi="${b.id}"><div class="bn"><span class="nm">${esc(b.n)}</span>${b.ad?`<span class="rp">Repeats on day ${b.ad}</span>`:""}</div><b class="am">${f(b.b)}</b><button class="ar ${b.ad?"on":""}" data-bar="${b.id}" aria-label="Auto repeat"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg></button></div>`).join("")+`</div>`});
  h+=`<button class="s" id="b_new2" style="margin-bottom:12px">＋ Add item or new group</button>`+backupCard();
  $("v").innerHTML=h}
 function dl(name,txt,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click()}
