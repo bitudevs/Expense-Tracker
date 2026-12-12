@@ -122,6 +122,8 @@ button:active{transform:none}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chip{width:auto;padding:4px 12px;font-size:13px;border-radius:99px;color:var(--mu)}
 .chip.on{background:color-mix(in srgb,var(--ac) 18%,transparent);border-color:var(--ac);color:var(--ac);font-weight:600}
+.tg3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.tg3 .cd{margin:0;padding:10px}.tg3 b{font-size:15px}
+.hb{height:8px;background:var(--br);border-radius:4px;overflow:hidden;margin-top:6px}.hb i{display:block;height:100%}
 </style></head><body>
 <main>
 <div class="top"><span class="logo">💰</span><div><b>Expense Tracker</b><div class="mu">Know where every rupee goes</div></div><button class="menu" id="menub" aria-label="Settings">☰</button></div>
@@ -145,11 +147,11 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 let SEL=new Set(),pre=null,OPEN=new Set(),bedit=false,edit=false,tab="add",kind="exp",mon=today().slice(0,7);
 const bn=id=>S.bud.find(b=>b.id==id);
 const sumM=a=>a.filter(x=>x.d.startsWith(mon)).reduce((s,x)=>s+x.a,0);
-const TABS=[["add","➕ Add"],["rep","📊 Report"],["his","🧾 Entries"],["bud","🎯 Budget"]];
+const TABS=[["add","➕ Add"],["rep","📊 Report"],["his","🧾 Entries"],["bud","🎯 Budget"],["trip","✈️ Trips"]];
 function nav(){const n=$("nav");if(!n.children.length)n.innerHTML=TABS.map(([k,l])=>{const p=l.indexOf(" ");return `<button type="button" data-tab="${k}"><span class="ni">${l.slice(0,p)}</span><span class="nl">${l.slice(p+1)}</span></button>`}).join("");[...n.children].forEach(b=>b.classList.toggle("on",b.dataset.tab==tab))}
 function groups(){return [...new Set(S.bud.map(b=>b.g))]}
-function render(){applyTheme();if(tab!="his"||selMon!=mon){SEL.clear();selMon=mon}nav();$("mon").value=mon;document.querySelector(".mo").style.display=tab=="bud"||tab=="add"||tab=="set"||(tab=="rep"&&edit)?"none":"flex";
- ({add:vAdd,rep:vRep,his:vHis,bud:vBud,set:vSet})[tab]()}
+function render(){applyTheme();if(tab!="his"||selMon!=mon){SEL.clear();selMon=mon}nav();$("mon").value=mon;document.querySelector(".mo").style.display=tab=="bud"||tab=="add"||tab=="trip"||tab=="set"||(tab=="rep"&&edit)?"none":"flex";
+ ({add:vAdd,rep:vRep,his:vHis,bud:vBud,set:vSet,trip:vTrip})[tab]()}
 let prevTab="rep";const THEMES=[["emerald","Emerald","#1f6f5c","#4fb59c"],["ocean","Ocean","#1d5fa8","#5aa9f0"],["sunset","Sunset","#c25a1a","#f2a05a"],["royal","Royal","#5b3fa8","#a58be8"]];
 function ST(){S.set=S.set||{};const s=S.set;s.theme=s.theme||"emerald";s.mode=s.mode||"auto";s.rem=s.rem||[];s.fired=s.fired||{};return s}
 const nowHM=()=>{const d=new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
@@ -247,8 +249,9 @@ const TOUR=[
  {t:"3. Add your daily entries",d:"Use ➕ Add to record an expense or income. Pick the item, type the amount and save. It takes a few seconds.",tab:"add",hl:"add"},
  {t:"4. See where your money goes",d:"📊 Report compares budget and spending for each item. Tap an item to see its entries, or tap the big coloured card for charts and insights.",tab:"rep",hl:"rep"},
  {t:"5. Manage your entries",d:"🧾 Entries lists every day. Press and hold an entry to edit or delete it. Tap 📋 on a day to copy that day's expenses.",tab:"his",hl:"his"},
- {t:"6. Themes and reminders",d:"Tap ☰ at the top right for colour themes, dark mode and daily reminders to add your entries.",tab:"rep",hl:"menu"},
- {t:"7. Keep your data safe",d:"Your data lives only on this phone. In 🎯 Budget, use Backup now and then to save a copy somewhere safe.",tab:"bud",hl:"bud"}];
+ {t:"6. Plan a trip ✈️",d:"Use ✈️ Trips for a separate travel budget. Set a trip budget, log what you spend, see it by category and export it to Excel.",tab:"trip",hl:"trip"},
+ {t:"7. Themes and reminders",d:"Tap ☰ at the top right for colour themes, dark mode and daily reminders to add your entries.",tab:"rep",hl:"menu"},
+ {t:"8. Keep your data safe",d:"Your data lives only on this phone. In 🎯 Budget, use Backup now and then to save a copy somewhere safe.",tab:"bud",hl:"bud"}];
 let tourI=-1;
 function tourShow(i){const s=TOUR[i];if(!s){tourEnd();return}tourI=i;if(tab!==s.tab)goTab(s.tab);
  let c=$("tour");if(!c){c=document.createElement("div");c.id="tour";c.className="tour";document.body.appendChild(c)}
@@ -256,10 +259,67 @@ function tourShow(i){const s=TOUR[i];if(!s){tourEnd();return}tourI=i;if(tab!==s.
  const el=s.hl=="menu"?$("menub"):document.querySelector('nav button[data-tab="'+s.hl+'"]');el&&el.classList.add("hl");
  c.innerHTML=`<div class="tt">${s.t}</div><p>${s.d}</p><div class="tf"><span class="td">${TOUR.map((_,j)=>`<i class="${j==i?"on":""}"></i>`).join("")}</span><span>${i?`<button class="s" data-tr="prev">Back</button> `:`<button class="s" data-tr="skip">Skip</button> `}<button class="s tn" data-tr="next">${i==TOUR.length-1?"Finish":"Next"}</button></span></div>`}
 function tourEnd(){const c=$("tour");c&&c.remove();document.querySelectorAll(".hl").forEach(e=>e.classList.remove("hl"));ST().tourDone=true;save();tourI=-1;if(!S.bud.length)goTab("bud")}
+let TRIP=null;
+const TCATS=["Fuel","Lodging","Food","Shopping","Permit","Entertainment","Medicine","Other"],TPAL=["#4285f4","#ea4335","#fbbc04","#ff6d01","#34a853","#7a58c9","#c2569b","#9a978e"];
+const tripOf=id=>(S.trips||[]).find(t=>t.id==id),tSum=t=>t.items.reduce((s,x)=>s+x.a,0);
+function tCats(t){const m={};t.items.forEach(x=>m[x.c]=(m[x.c]||0)+x.a);return Object.entries(m).sort((a,b)=>b[1]-a[1])}
+function parseAmt(v){const p=v.split("+").map(z=>parseFloat(z.replace(/,/g,"")));return p.length&&!p.some(isNaN)?p.reduce((a,b)=>a+b,0):NaN}
+function vTrip(){S.trips=S.trips||[];const t=tripOf(TRIP);
+ if(!t){TRIP=null;$("v").innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0">✈️ Trips</h2><button class="s" id="t_new">＋ New trip</button></div>`+(S.trips.length?S.trips.map(x=>{const s=tSum(x),d=x.b-s;return `<div class="cd" data-trip="${x.id}" style="cursor:pointer"><div class="row" style="border:0;padding:0"><b style="font-size:17px">${esc(x.n)}</b><b class="${d<0?"bad":"ok"}">${d<0?"Over "+f(-d):f(d)+" left"}</b></div><div class="mu">${f(s)} of ${f(x.b)} · ${x.items.length} expenses</div><div class="hb"><i style="width:${x.b?Math.min(100,s/x.b*100):0}%;background:${d<0?"var(--bad)":"var(--ac)"}"></i></div></div>`}).join(""):`<div class="cd" style="text-align:center;padding:22px"><div style="font-size:40px">🧳</div><b>Plan a trip budget</b><p class="mu">Set a budget for a trip, log what you spend, see where it went and export it to Excel.</p><button class="p" id="t_new">＋ New trip</button></div>`);return}
+ const s=tSum(t),d=t.b-s,cs=tCats(t),C=2*Math.PI*40;let off=0;
+ const arcs=s>0?cs.map(([c,v],i)=>{const l=v/s*C,a=`<circle r="40" cx="60" cy="60" fill="none" stroke="${TPAL[i%8]}" stroke-width="20" stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"/>`;off+=l;return a}).join(""):`<circle r="40" cx="60" cy="60" fill="none" style="stroke:var(--br)" stroke-width="20"/>`;
+ $("v").innerHTML=`<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><button class="s" id="t_back">‹ Back</button><b style="flex:1;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.n)}</b><button class="s" id="t_edit">✏️</button><button class="s" id="t_xl">⬇ Excel</button></div>
+ <div class="tg3"><div class="cd"><div class="mu sm">Total Budget</div><b>${f(t.b)}</b></div><div class="cd"><div class="mu sm">Total Expenses</div><b>${f(s)}</b></div><div class="cd"><div class="mu sm">Difference</div><b class="${d<0?"bad":"ok"}">${f(d)}</b></div></div>
+ <div class="cd"><b>By category</b><div style="display:flex;align-items:center;gap:12px;margin-top:8px"><svg viewBox="0 0 120 120" style="width:130px;flex:none">${arcs}</svg><div style="flex:1;min-width:0">${cs.length?cs.map(([c,v],i)=>`<div class="row" style="border:0;padding:3px 0;font-size:14px"><span><i class="dot" style="background:${TPAL[i%8]};display:inline-block"></i> ${esc(c)} <span class="mu">${Math.round(v/s*100)}%</span></span><b>${f(v)}</b></div>`).join(""):`<p class="mu">No expenses yet.</p>`}</div></div></div>
+ <div class="cd"><div class="row" style="border:0;padding:0 0 6px"><b>Expenses</b><button class="s" id="t_add">＋ Add expense</button></div>`+(t.items.length?[...t.items].reverse().map(x=>`<div class="row" data-tx="${x.id}" style="cursor:pointer"><span>${esc(x.d)}<br><span class="mu sm">${esc(x.c)}${x.e?" · "+esc(x.e):""}</span></span><b>${f(x.a)}</b></div>`).join(""):`<p class="mu">Tap “Add expense” to log your first one.</p>`)+`</div>`}
+function tripSheet(id){const t=id?tripOf(id):null;
+ const o=sheetEl(`<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">${t?"Edit trip":"New trip"}</b><button class="s" id="sh_x">✕</button></div><label>Trip name</label><input id="sh_n" value="${t?esc(t.n):""}" placeholder="e.g. Sikkim 2027"><label>Total budget (₹)</label><input id="sh_b" type="number" inputmode="decimal" value="${t&&t.b?t.b:""}" placeholder="0"><div class="seg" style="margin-top:14px"><button class="s" id="sh_save" style="flex:1;background:var(--ac);color:#fff;border:0">Save</button>${t?`<button class="s" id="sh_del" style="flex:1;color:var(--bad)">🗑 Delete</button>`:""}</div>`);
+ const q=s=>o.querySelector(s);q("#sh_x").onclick=()=>o.remove();
+ q("#sh_save").onclick=()=>{const n=q("#sh_n").value.trim();if(!n)return toast("Enter a trip name");let x=t;if(!x){x={id:uid(),items:[]};S.trips.push(x);TRIP=x.id}x.n=n;x.b=parseFloat(q("#sh_b").value)||0;save();o.remove();render()};
+ if(t)q("#sh_del").onclick=()=>ask("Delete \u201c"+t.n+"\u201d and all its expenses?",()=>{S.trips=S.trips.filter(z=>z.id!=t.id);TRIP=null;save();o.remove();render()})}
+function expSheet(tid,xid){const t=tripOf(tid),x=xid?t.items.find(z=>z.id==xid):null,cats=[...new Set([...TCATS,...t.items.map(z=>z.c)])];
+ const o=sheetEl(`<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">${x?"Edit expense":"Add expense"}</b><button class="s" id="sh_x">✕</button></div><label>Description</label><input id="sh_d" value="${x?esc(x.d):""}" placeholder="e.g. Homestay, Petrol, Momo"><label>Category</label><input id="sh_c" value="${x?esc(x.c):"Food"}"><div class="chips">${cats.map(c=>`<button type="button" class="chip" data-chip="${esc(c)}">${esc(c)}</button>`).join("")}</div><label>Amount (₹)</label><input id="sh_a" inputmode="text" value="${x?esc(x.e||x.a):""}" placeholder="e.g. 850 or 1500+1000"><div class="mu sm" style="margin-top:4px">Tip: type 1500+1000 to add amounts together.</div><div class="seg" style="margin-top:14px"><button class="s" id="sh_save" style="flex:1;background:var(--ac);color:#fff;border:0">Save</button>${x?`<button class="s" id="sh_del" style="flex:1;color:var(--bad)">🗑 Delete</button>`:""}</div>`);
+ const q=s=>o.querySelector(s),sync=()=>o.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.dataset.chip==q("#sh_c").value.trim()));
+ o.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{q("#sh_c").value=c.dataset.chip;sync()});q("#sh_c").oninput=sync;sync();q("#sh_x").onclick=()=>o.remove();
+ q("#sh_save").onclick=()=>{const d=q("#sh_d").value.trim(),c=q("#sh_c").value.trim()||"Other",raw=q("#sh_a").value.trim(),a=parseAmt(raw);if(!d)return toast("Enter a description");if(!(a>0))return toast("Enter a valid amount");
+  let y=x;if(!y){y={id:uid()};t.items.push(y)}y.d=d;y.c=c;y.a=a;if(raw.includes("+"))y.e=raw;else delete y.e;save();o.remove();render()};
+ if(x)q("#sh_del").onclick=()=>ask("Delete this expense?",()=>{t.items=t.items.filter(z=>z.id!=x.id);save();o.remove();render()})}
+function zipB(files){const te=new TextEncoder(),T=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;T[n]=c>>>0}
+ const crc=b=>{let c=-1;for(let i=0;i<b.length;i++)c=T[(c^b[i])&255]^(c>>>8);return(c^-1)>>>0},u2=n=>[n&255,n>>8&255],u4=n=>[n&255,n>>8&255,n>>16&255,n>>24&255];
+ const P=[],cd=[];let off=0;files.forEach(([n,s])=>{const d=te.encode(s),nb=te.encode(n),c=crc(d),h=new Uint8Array([0x50,0x4b,3,4,...u2(20),...u2(0x800),...u2(0),...u2(0),...u2(0x21),...u4(c),...u4(d.length),...u4(d.length),...u2(nb.length),...u2(0)]);P.push(h,nb,d);cd.push([nb,c,d.length,off]);off+=h.length+nb.length+d.length});
+ let cs=0;const D=[];cd.forEach(([nb,c,l,o])=>{const h=new Uint8Array([0x50,0x4b,1,2,...u2(20),...u2(20),...u2(0x800),...u2(0),...u2(0),...u2(0x21),...u4(c),...u4(l),...u4(l),...u2(nb.length),...u2(0),...u2(0),...u2(0),...u2(0),...u4(0),...u4(o)]);D.push(h,nb);cs+=h.length+nb.length});
+ return new Blob([...P,...D,new Uint8Array([0x50,0x4b,5,6,0,0,0,0,...u2(cd.length),...u2(cd.length),...u4(cs),...u4(off),0,0])],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})}
+function xlsxTrip(t){const X=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),L="ABCDEFGHI",NS='xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"',H0='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+ const cs=tCats(t),nc=Math.max(5,cs.length),tot=tSum(t),n=t.items.length,T=3+nc+2,H=T+1,F=H+1,E=F+Math.max(n,1)-1,R={},put=(r,c,v,s,f)=>{(R[r]=R[r]||[]).push([c,v,s,f])};
+ put(1,0,"Travel Budget\n"+t.n,1);put(3,0,"Total Budget",2);put(4,0,t.b,3);put(5,0,"Total Expenses",2);put(6,0,tot,3,`SUM(C${F}:C${E})`);put(7,0,"Difference",2);put(8,0,t.b-tot,4,"A4-A6");
+ put(3,1,"Category",2);put(3,2,"%",2);put(3,3,"Amount",2);
+ for(let i=0;i<nc;i++){const r=4+i,c=cs[i];put(r,1,c?c[0]:"",5);put(r,2,c&&tot?c[1]/tot:0,6,c?`IFERROR(D${r}/$A$6,0)`:null);put(r,3,c?c[1]:0,7,c?`SUMIF($B$${F}:$B$${E},B${r},$C$${F}:$C$${E})`:null)}
+ put(T,0,"My expenses",8);put(H,0,"Description",2);put(H,1,"Category",2);put(H,2,"Amount",2);
+ t.items.forEach((x,i)=>{put(F+i,0,x.d,11);put(F+i,1,x.c,5);put(F+i,2,x.a,7)});if(!n){put(F,0,"",11);put(F,1,"",5);put(F,2,"",7)}
+ put(E+1,0,"Total Expenses",9);put(E+1,1,"",9);put(E+1,2,tot,10,`SUM(C${F}:C${E})`);
+ const cell=(r,[c,v,s,f])=>{const ref=L[c]+r;return f?`<c r="${ref}" s="${s}"><f>${X(f)}</f><v>${v}</v></c>`:typeof v=="number"?`<c r="${ref}" s="${s}"><v>${v}</v></c>`:`<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${X(v)}</t></is></c>`};
+ const rows=Object.keys(R).map(Number).sort((a,b)=>a-b).map(r=>`<row r="${r}"${r==1?' ht="64" customHeight="1"':""}>${R[r].sort((a,b)=>a[0]-b[0]).map(c=>cell(r,c)).join("")}</row>`).join("");
+ const sheet=`${H0}<worksheet ${NS}><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView showGridLines="0" workbookViewId="0"/></sheetViews><cols><col min="1" max="1" width="30" customWidth="1"/><col min="2" max="2" width="18" customWidth="1"/><col min="3" max="4" width="14" customWidth="1"/><col min="5" max="9" width="10" customWidth="1"/></cols><sheetData>${rows}</sheetData><mergeCells count="2"><mergeCell ref="A1:I1"/><mergeCell ref="A${T}:C${T}"/></mergeCells><pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/><drawing r:id="rId1"/></worksheet>`;
+ const bd='<border><left style="thin"><color rgb="FFB7B7B7"/></left><right style="thin"><color rgb="FFB7B7B7"/></right><top style="thin"><color rgb="FFB7B7B7"/></top><bottom style="thin"><color rgb="FFB7B7B7"/></bottom><diagonal/></border>',ce='<alignment horizontal="center" vertical="center" wrapText="1"/>';
+ const xf=(f,fi,b,nf,al)=>`<xf numFmtId="${nf}" fontId="${f}" fillId="${fi}" borderId="${b}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">${al||""}</xf>`;
+ const styles=`${H0}<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="&quot;₹&quot;#,##0.00"/><numFmt numFmtId="165" formatCode="&quot;₹&quot;#,##0.00;[Red]\\-&quot;₹&quot;#,##0.00"/></numFmts><fonts count="5"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="18"/><name val="Arial"/></font><font><b/><sz val="10"/><name val="Arial"/></font><font><sz val="16"/><name val="Arial"/></font><font><b/><sz val="11"/><color rgb="FF1155CC"/><name val="Arial"/></font></fonts><fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFD966"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FF9FC5E8"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFCFE2F3"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>${bd}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="12">${xf(0,0,0,0)}${xf(1,2,0,0,ce)}${xf(2,3,1,0,ce)}${xf(4,0,1,164,ce)}${xf(4,4,1,165,ce)}${xf(0,0,1,0,ce)}${xf(0,0,1,9,ce)}${xf(0,0,1,164,'<alignment horizontal="right" vertical="center"/>')}${xf(3,0,0,0,ce)}${xf(4,3,1,0,ce)}${xf(4,3,1,164,ce)}${xf(0,0,1,0,'<alignment horizontal="left" vertical="center" wrapText="1"/>')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+ const k=Math.max(1,cs.length),dpt=cs.map((c,i)=>`<c:dPt><c:idx val="${i}"/><c:bubble3D val="0"/><c:spPr><a:solidFill><a:srgbClr val="${TPAL[i%8].slice(1)}"/></a:solidFill></c:spPr></c:dPt>`).join("");
+ const chart=`${H0}<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><c:roundedCorners val="0"/><c:chart><c:autoTitleDeleted val="1"/><c:plotArea><c:layout/><c:doughnutChart><c:varyColors val="1"/><c:ser><c:idx val="0"/><c:order val="0"/>${dpt}<c:dLbls><c:showLegendKey val="0"/><c:showVal val="0"/><c:showCatName val="0"/><c:showSerName val="0"/><c:showPercent val="1"/><c:showBubbleSize val="0"/><c:showLeaderLines val="0"/></c:dLbls><c:cat><c:strRef><c:f>Budget!$B$4:$B$${3+k}</c:f></c:strRef></c:cat><c:val><c:numRef><c:f>Budget!$D$4:$D$${3+k}</c:f></c:numRef></c:val></c:ser><c:firstSliceAng val="0"/><c:holeSize val="55"/></c:doughnutChart></c:plotArea><c:legend><c:legendPos val="r"/></c:legend><c:plotVisOnly val="1"/></c:chart></c:chartSpace>`;
+ const drawing=`${H0}<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><xdr:twoCellAnchor><xdr:from><xdr:col>4</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>2</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:to><xdr:col>9</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${T-1}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to><xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="2" name="Chart 1"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:id="rId1"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:twoCellAnchor></xdr:wsDr>`;
+ const RL='http://schemas.openxmlformats.org/officeDocument/2006/relationships',rel=(a)=>`${H0}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${a}</Relationships>`;
+ return zipB([["[Content_Types].xml",`${H0}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/><Override PartName="/xl/charts/chart1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawingml.chart+xml"/></Types>`],
+ ["_rels/.rels",rel(`<Relationship Id="rId1" Type="${RL}/officeDocument" Target="xl/workbook.xml"/>`)],
+ ["xl/workbook.xml",`${H0}<workbook ${NS}><sheets><sheet name="Budget" sheetId="1" r:id="rId1"/></sheets><calcPr fullCalcOnLoad="1"/></workbook>`],
+ ["xl/_rels/workbook.xml.rels",rel(`<Relationship Id="rId1" Type="${RL}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${RL}/styles" Target="styles.xml"/>`)],
+ ["xl/styles.xml",styles],["xl/worksheets/sheet1.xml",sheet],
+ ["xl/worksheets/_rels/sheet1.xml.rels",rel(`<Relationship Id="rId1" Type="${RL}/drawing" Target="../drawings/drawing1.xml"/>`)],
+ ["xl/drawings/drawing1.xml",drawing],["xl/drawings/_rels/drawing1.xml.rels",rel(`<Relationship Id="rId1" Type="${RL}/chart" Target="../charts/chart1.xml"/>`)],["xl/charts/chart1.xml",chart]])}
+function dlTrip(t){const a=document.createElement("a");a.href=URL.createObjectURL(xlsxTrip(t));a.download=((t.n.replace(/[^\w\- ]+/g,"").trim()||"Trip")+" - Travel Budget.xlsx");document.body.appendChild(a);a.click();a.remove();toast("Excel file ready. Check your downloads.")}
 function ents(id){
  const L=S.exp.filter(x=>x.i==id&&x.d.startsWith(mon)).sort((a,b)=>b.d.localeCompare(a.d));
  const dt=d=>new Date(d+"T00:00").toLocaleDateString("en-IN",{day:"2-digit",month:"short"});
  return `<div class="ent">`+(L.length?L.map(x=>`<div class="er"><span>${dt(x.d)}${x.n?` <span class="mu">· ${esc(x.n)}</span>`:""}</span><span><b>${f(x.a)}</b></span></div>`).join("")+`<div class="er"><b>Total</b><b>${f(L.reduce((s,x)=>s+x.a,0))}</b></div>`:`<div class="mu" style="padding:4px 0">No entries this month.</div>`)+`</div>`}
+let INC_R=7;
 function vIns(){
  const PX=["#1f6f5c","#3b6fd4","#c2569b","#d98a1f","#7a58c9","#d4543b"];
  const K=n=>n>=1e5?(n/1e5).toFixed(1)+"L":n>=1000?(n/1000).toFixed(n>=1e4?0:1)+"k":String(Math.round(n));
@@ -274,6 +334,16 @@ function vIns(){
  const kp=(l,v,c)=>`<div class="kc"><div class="mu">${l}</div><b class="${c||""}">${v}</b></div>`;
  let h=`<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><button class="s" id="insb">‹ Back</button><b style="font-size:17px">Insights · ${mname}</b></div>`;
  h+=`<div class="kp">${kp("💵 Income",f(inc),"ok")}${kp("🧾 Spent",f(sp))}${kp("🐷 Savings",f(inc-sp),inc-sp<0?"bad":"ok")}${kp("📈 Savings rate",inc?Math.round((inc-sp)/inc*100)+"%":"–")}${kp("📅 Avg per day",f(avg))}${kp(cur?"🔮 Projected spend":"🎯 Budget used",cur?f(proj):(bt?Math.round(sp/bt*100)+"%":"–"))}</div>`;
+ // income by day
+ const iEnd=cur?td:mon+"-"+String(dim).padStart(2,"0"),iE=new Date(iEnd+"T00:00"),iDays=[],pad=n=>String(n).padStart(2,"0");
+ for(let i=INC_R-1;i>=0;i--){const d=new Date(iE);d.setDate(d.getDate()-i);iDays.push(d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()))}
+ const iv=iDays.map(d=>S.inc.filter(x=>x.d==d).reduce((s,x)=>s+x.a,0)),iT=iv.reduce((a,b)=>a+b,0),iM=Math.max(0,...iv),iI=iv.indexOf(iM),iN=iv.filter(v=>v>0).length;
+ const IW=340,IH=130,ibw=IW/INC_R,ish=d=>new Date(d+"T00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"});
+ const ibars=iv.map((v,i)=>{if(v<=0)return"";const bh=Math.max(3,v/iM*(IH-34)),x=i*ibw+ibw*.12,w=ibw*.76;return `<rect x="${x.toFixed(1)}" y="${(IH-bh).toFixed(1)}" width="${w.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" style="fill:var(--ok)"/>`+(INC_R<=15||i==iI?`<text x="${(x+w/2).toFixed(1)}" y="${(IH-bh-4).toFixed(1)}" text-anchor="middle" font-size="9" style="fill:var(--tx)">${K(v)}</text>`:"")}).join("");
+ const istep=INC_R==7?1:INC_R==15?2:5,iticks=iDays.map((d,i)=>(INC_R-1-i)%istep==0?`<text x="${((i+.5)*ibw).toFixed(1)}" y="${IH+14}" text-anchor="middle" font-size="9" style="fill:var(--mu)">${+d.slice(8)}</text>`:"").join("");
+ h+=`<div class="cd"><div class="st">Income by day</div><div class="seg" style="gap:6px;margin-bottom:8px">${[7,15,30].map(n=>`<button class="s ${INC_R==n?"on":""}" data-ir="${n}" style="flex:1">${n}D</button>`).join("")}</div>`+
+  `<div class="mu" style="font-size:12px;margin-bottom:4px">${ish(iDays[0])} – ${ish(iDays[INC_R-1])}</div>`+
+  (iT>0?`<svg viewBox="0 0 ${IW} ${IH+18}" width="100%"><line x1="0" x2="${IW}" y1="${IH}" y2="${IH}" style="stroke:var(--bd)"/>${ibars}${iticks}</svg><div class="mu" style="font-size:13px;margin-top:6px">Total <b style="color:var(--ok)">${f(iT)}</b> · ${iN} day${iN==1?"":"s"} with income · Avg/day <b>${f(iT/INC_R)}</b><br>Best day <b>${f(iM)}</b> on ${ish(iDays[iI])}</div>`:`<p class="mu" style="margin:14px 0 4px">No income recorded in this period.</p>`)+`</div>`;
  // donut
  const C=2*Math.PI*62;let off=0;
  const arcs=sp>0?gs.filter(x=>x.s>0).map(x=>{const L=x.s/sp*C,a=`<circle cx="90" cy="90" r="62" fill="none" stroke="${x.c}" stroke-width="26" stroke-dasharray="${L} ${C-L}" stroke-dashoffset="${-off}" transform="rotate(-90 90 90)"/>`;off+=L;return a}).join(""):`<circle cx="90" cy="90" r="62" fill="none" stroke="#9a978e55" stroke-width="26"/>`;
@@ -392,8 +462,15 @@ document.addEventListener("click",e=>{if(lpF){lpF=false;return}
  const sr=e.target.closest("[data-sel]");if(sr&&!e.target.closest("button")){if(LP){LP=false;return}if(SEL.size){const k=sr.dataset.sel;SEL.has(k)?SEL.delete(k):SEL.add(k);render()}return}
  const ih=e.target.closest("[data-ins]");if(ih&&!e.target.closest("button")){INS=true;render();window.scrollTo(0,0);return}
  const bi=e.target.closest("[data-bi]");if(bi&&!e.target.closest("button")){itemSheet(bi.dataset.bi);return}
+ const tr=e.target.closest("[data-trip]");if(tr&&!e.target.closest("button")){TRIP=tr.dataset.trip;render();window.scrollTo(0,0);return}
+ const tx=e.target.closest("[data-tx]");if(tx&&!e.target.closest("button")){expSheet(TRIP,tx.dataset.tx);return}
  const t=e.target.closest("button");if(!t)return;const D=t.dataset;
  if(D.tab){if(Date.now()-navT>600)goTab(D.tab)}
+ else if(t.id=="t_new"){tripSheet(null)}
+ else if(t.id=="t_back"){TRIP=null;render()}
+ else if(t.id=="t_edit"){tripSheet(TRIP)}
+ else if(t.id=="t_add"){expSheet(TRIP,null)}
+ else if(t.id=="t_xl"){dlTrip(tripOf(TRIP))}
  else if(D.bar){itemSheet(D.bar,{auto:true})}
  else if(D.bg!==undefined){groupSheet(+D.bg)}
  else if(D.bga!==undefined){itemSheet(null,{group:groups()[+D.bga]})}
@@ -403,6 +480,7 @@ document.addEventListener("click",e=>{if(lpF){lpF=false;return}
  else if(D.tr=="prev"){tourShow(tourI-1)}
  else if(D.tr=="skip"){tourEnd()}
  else if(t.id=="tour_again"){tourShow(0)}
+ else if(D.ir){INC_R=+D.ir;render()}
  else if(t.id=="menub"){if(tab=="set")goTab(prevTab);else{prevTab=tab;goTab("set")}}
  else if(t.id=="setb"){goTab(prevTab)}
  else if(D.th){ST().theme=D.th;save();render()}
