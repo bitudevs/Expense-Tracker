@@ -219,6 +219,14 @@ html{min-height:100%}body{background-repeat:no-repeat;background-attachment:fixe
 .kp4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.kp4 button{height:58px;border-radius:20px;font-size:21px;font-weight:700;padding:0}
 .kp4 .op{background:color-mix(in srgb,var(--ac) 15%,transparent);color:var(--ac);border-color:transparent}.kp4 .fn{background:color-mix(in srgb,var(--mu) 14%,transparent);border-color:transparent}.kp4 .eq{background:var(--ac);color:#fff;border-color:transparent}
 html{background:var(--bg)}body{min-height:100vh;background-repeat:no-repeat}
+.mvc{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:14px 18px;border-radius:24px;margin-top:8px;background:var(--bg);font-weight:600}
+.mvc small{display:block;font-size:11px;font-weight:800;letter-spacing:.09em;color:var(--mu)}.mvc b{display:block;font-size:18px}.mvc .mu{font-weight:500}
+.mvsw{display:flex;align-items:center;justify-content:center;width:42px;height:42px;margin:-8px auto;position:relative;z-index:2;border-radius:50%;padding:0;background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;border:4px solid var(--cd);box-shadow:0 8px 16px -8px var(--a1)}
+.mvp{margin:12px 0;padding:12px 16px;border-radius:22px;background:color-mix(in srgb,var(--ac) 9%,transparent);font-size:14px}.mvp .row2{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.mvb{width:auto;padding:2px 11px;font-size:12px;font-weight:700;border-radius:99px;background:color-mix(in srgb,var(--ac) 15%,transparent);color:var(--ac);border:0;margin-left:4px}
+.mvr{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--bd)}.mvr .mvt{flex:1;min-width:0;font-size:14px}
+.ib2{width:30px;height:30px;padding:0;border-radius:50%;border:0;background:color-mix(in srgb,var(--bad) 13%,transparent);color:var(--bad)}
+#b_move{border-radius:999px;color:var(--ac);border:1.5px solid color-mix(in srgb,var(--ac) 45%,transparent);background:color-mix(in srgb,var(--ac) 8%,transparent);padding:9px 15px}
 </style></head><body>
 <main>
 <div class="top"><img class="logo" src="icon-192.png" alt="" onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2722%27 fill=%27%231f6f5c%27/%3E%3Ctext x=%2750%27 y=%2772%27 font-size=%2756%27 text-anchor=%27middle%27%3E%F0%9F%92%B0%3C/text%3E%3C/svg%3E'"><div><b>Expense Tracker</b><div class="mu">Know where every rupee goes</div></div><button class="menu" id="menub" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></div>
@@ -416,7 +424,7 @@ function syncPick(){const s=$("it");if(!s||s.tagName!=="SELECT")return;const o=s
 function syncDates(){document.querySelectorAll("[data-dd]").forEach(c=>{const x=new Date();x.setDate(x.getDate()-c.dataset.dd);c.classList.toggle("on",dstr(x)==$("d").value)})}
 function pickSheet(){const s=$("it"),cur=s.value,ym=today().slice(0,7);
  const o=sheetEl(`<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">Choose item</b><button class="s" id="sh_x">✕</button></div><input id="pk_q" placeholder="Search items…" style="margin-top:12px"><div id="pk_l" class="pkl"></div>`);
- const q=x=>o.querySelector(x),left=b=>{if(!(b.b>0))return"";const sp=S.exp.filter(e=>e.i==b.id&&e.d.startsWith(ym)).reduce((a,e)=>a+e.a,0);return b.b-sp<0?"Over by "+f(sp-b.b):f(b.b-sp)+" left"};
+ const q=x=>o.querySelector(x),left=b=>{const B=eb(b,ym);if(!(B>0))return"";const sp=spOf(b.id,ym);return B-sp<0?"Over by "+f(sp-B):f(B-sp)+" left"};
  const draw=()=>{const t=q("#pk_q").value.toLowerCase();q("#pk_l").innerHTML=groups().map(g=>{const it=S.bud.filter(b=>b.g==g&&(b.n+" "+g).toLowerCase().includes(t));return it.length?`<div class="pkg">${esc(g)}</div>`+it.map(b=>`<button type="button" class="pki ${b.id==cur?"on":""}" data-pk="${b.id}"><span>${esc(b.n)}</span><small>${left(b)}</small></button>`).join(""):""}).join("")||`<p class="mu">No matches</p>`;
   q("#pk_l").querySelectorAll(".pki").forEach(b=>b.onclick=()=>{s.value=b.dataset.pk;s.dispatchEvent(new Event("change"));o.remove()})};
  q("#sh_x").onclick=()=>o.remove();q("#pk_q").oninput=draw;draw()}
@@ -435,7 +443,7 @@ function vStat(){
  const K=n=>{const a=Math.abs(n),s=n<0?"−":"";return s+(a>=100000?(a/100000).toFixed(1).replace(".0","")+"L":a>=1000?(a/1000).toFixed(a>=10000?0:1).replace(".0","")+"k":Math.round(a))};
  const back=`<button class="s" id="stb">‹ Back</button>`;
  if(STAT=="left"){const sp={};S.exp.filter(x=>x.d.startsWith(mon)).forEach(x=>{const g=(bn(x.i)||{g:"Other"}).g;sp[g]=(sp[g]||0)+x.a});
-  $("v").innerHTML=`<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">${back}<h2 style="margin:0">Budget left</h2></div>`+groups().map(g=>{const b=S.bud.filter(x=>x.g==g).reduce((s,x)=>s+x.b,0),v=sp[g]||0;return `<div class="cd"><div class="row" style="border:0;padding:0"><b>${esc(g)}</b><b class="${b-v<0?"bad":"ok"}">${b-v<0?"Over by "+f(v-b):f(b-v)+" left"}</b></div><div class="mu sm">${f(v)} spent of ${f(b)}</div><div class="hb"><i style="width:${b?Math.min(100,v/b*100):0}%;background:${v>b?"var(--bad)":"var(--ac)"}"></i></div></div>`}).join("");return}
+  $("v").innerHTML=`<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">${back}<h2 style="margin:0">Budget left</h2></div>`+groups().map(g=>{const b=S.bud.filter(x=>x.g==g).reduce((s,x)=>s+eb(x,mon),0),v=sp[g]||0;return `<div class="cd"><div class="row" style="border:0;padding:0"><b>${esc(g)}</b><b class="${b-v<0?"bad":"ok"}">${b-v<0?"Over by "+f(v-b):f(b-v)+" left"}</b></div><div class="mu sm">${f(v)} spent of ${f(b)}</div><div class="hb"><i style="width:${b?Math.min(100,v/b*100):0}%;background:${v>b?"var(--bad)":"var(--ac)"}"></i></div></div>`}).join("");return}
  const val=(a,b)=>{const i=S.inc.filter(x=>x.d>=a&&x.d<=b).reduce((s,x)=>s+x.a,0),e=S.exp.filter(x=>x.d>=a&&x.d<=b).reduce((s,x)=>s+x.a,0);return STAT=="inc"?i:STAT=="sp"?e:i-e};
  const B=[];
  if(SPD=="d")for(let i=29;i>=0;i--){const d=new Date(anc);d.setDate(d.getDate()-i);const s=dstr(d);B.push({l:d.getDate(),v:val(s,s),f:s,t:s})}
@@ -474,6 +482,32 @@ function calcSheet(){const am=$("am");let ex=am.value||"";
   else ex+=k;draw()});
  q("#sh_x").onclick=()=>o.remove();
  q("#cuse").onclick=()=>{const v=calcEval(ex||"0");if(isNaN(v)||v<=0)return toast("Enter a valid amount");am.value=String(Math.round(v*100)/100);am.dispatchEvent(new Event("input"));o.remove()};draw()}
+function eb(b,m){let v=b.b;(S.mv||[]).forEach(x=>{if(x.m==m){if(x.t==b.id)v+=x.a;if(x.f==b.id)v-=x.a}});return v}
+const spOf=(id,m)=>S.exp.filter(e=>e.i==id&&e.d.startsWith(m)).reduce((a,e)=>a+e.a,0),lfOf=(b,m)=>eb(b,m)-spOf(b.id,m);
+const SWAP='<svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 4v16M7 4L3 8M7 4l4 4M17 20V4M17 20l-4-4M17 20l4-4"/></svg>';
+function listSheet(title,items,right,pick){const o=sheetEl(`<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">${title}</b><button class="s" id="sh_x">✕</button></div><div class="pkl"></div>`);
+ const l=o.querySelector(".pkl");l.innerHTML=items.length?items.map(b=>`<button type="button" class="pki" data-pk="${b.id}"><span>${esc(b.n)}<br><small style="font-weight:500">${esc(b.g)}</small></span><b>${right(b)}</b></button>`).join(""):`<p class="mu">Nothing available.</p>`;
+ l.querySelectorAll(".pki").forEach(b=>b.onclick=()=>{o.remove();pick(bn(b.dataset.pk))});o.querySelector("#sh_x").onclick=()=>o.remove()}
+function moveSheet(toId){const m=today().slice(0,7),mn=new Date(m+"-01T00:00").toLocaleDateString("en-IN",{month:"long",year:"numeric"});let F=null,T=toId?bn(toId):null;
+ if(S.bud.length<2)return toast("Add at least two budget items first");
+ const o=sheetEl(`<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">Move budget</b><button class="s" id="sh_x">✕</button></div><p class="mu sm" style="margin:6px 0 4px">Shift unused budget to where you need more, for <b>${mn}</b> only. Next month goes back to normal.</p>
+ <button type="button" class="mvc" id="mv_f"><span><small>FROM</small><b id="mvfn">Choose item</b><span class="mu sm" id="mvfs"></span></span>${IC.chev}</button>
+ <button type="button" class="mvsw" id="mv_sw" aria-label="Swap">${SWAP}</button>
+ <button type="button" class="mvc" id="mv_t"><span><small>TO</small><b id="mvtn">Choose item</b><span class="mu sm" id="mvts"></span></span>${IC.chev}</button>
+ <label>Amount (₹)</label><input id="mv_a" type="number" inputmode="decimal" placeholder="0"><div class="chips" id="mv_ch"></div><div class="mvp" id="mv_pv">Pick both items to see the result.</div><button class="p" id="mv_go">Move budget</button>`);
+ const q=x=>o.querySelector(x),st=b=>{const l=lfOf(b,m);return l<0?`<span class="bad">Over by ${f(-l)}</span>`:`${f(l)} left`};
+ const draw=()=>{q("#mvfn").textContent=F?F.n:"Choose item";q("#mvfs").innerHTML=F?st(F):"";q("#mvtn").textContent=T?T.n:"Choose item";q("#mvts").innerHTML=T?st(T):"";
+  const ch=q("#mv_ch");ch.innerHTML="";if(F&&T){const L=Math.max(0,lfOf(F,m)),N=Math.max(0,-lfOf(T,m));
+   const add=(t,v)=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=t;b.onclick=()=>{q("#mv_a").value=v;pv()};ch.appendChild(b)};
+   if(N>0&&L>0)add("Cover "+f(Math.min(N,L)),Math.min(N,L));if(L>0)add("All "+f(L),L)}pv()};
+ const pv=()=>{const a=parseFloat(q("#mv_a").value)||0,p=q("#mv_pv");if(!F||!T){p.textContent="Pick both items to see the result.";return}
+  p.innerHTML=`<div class="row2"><span>${esc(F.n)}</span><b>${f(eb(F,m))} → ${f(eb(F,m)-a)}</b></div><div class="row2"><span>${esc(T.n)}</span><b class="ok">${f(eb(T,m))} → ${f(eb(T,m)+a)}</b></div>`};
+ q("#mv_a").oninput=pv;q("#sh_x").onclick=()=>o.remove();
+ q("#mv_f").onclick=()=>listSheet("Move from",S.bud.filter(b=>lfOf(b,m)>0&&(!T||b.id!=T.id)).sort((a,b)=>lfOf(b,m)-lfOf(a,m)),b=>`<span class="ok">${f(lfOf(b,m))} left</span>`,b=>{F=b;draw()});
+ q("#mv_t").onclick=()=>listSheet("Move to",S.bud.filter(b=>!F||b.id!=F.id).sort((a,b)=>lfOf(a,m)-lfOf(b,m)),b=>lfOf(b,m)<0?`<span class="bad">Over by ${f(-lfOf(b,m))}</span>`:`${f(lfOf(b,m))} left`,b=>{T=b;draw()});
+ q("#mv_sw").onclick=()=>{const x=F;F=T;T=x;draw()};
+ q("#mv_go").onclick=()=>{const a=Math.round((parseFloat(q("#mv_a").value)||0)*100)/100;if(!F||!T)return toast("Choose both items");if(!(a>0))return toast("Enter an amount");if(a>lfOf(F,m)+.001)return toast("Only "+f(Math.max(0,lfOf(F,m)))+" is left in "+F.n);
+  S.mv=S.mv||[];S.mv.push({id:uid(),m,f:F.id,t:T.id,a});save();o.remove();render();toast("Moved "+f(a)+" to "+T.n)};draw()}
 function ents(id){
  const L=S.exp.filter(x=>x.i==id&&x.d.startsWith(mon)).sort((a,b)=>b.d.localeCompare(a.d));
  const dt=d=>new Date(d+"T00:00").toLocaleDateString("en-IN",{day:"2-digit",month:"short"});
@@ -486,9 +520,9 @@ function vIns(){
  const ex=S.exp.filter(x=>x.d.startsWith(mon)),inc=sumM(S.inc),sp=sumM(S.exp);
  const td=today(),cur=td.startsWith(mon),el=Math.max(1,cur?+td.slice(8,10):dim);
  const per=Array(dim).fill(0);ex.forEach(x=>per[+x.d.slice(8,10)-1]+=x.a);
- const gs=groups().map((g,i)=>({g,c:PX[i%PX.length],s:ex.filter(x=>{const b=bn(x.i);return b&&b.g==g}).reduce((s,x)=>s+x.a,0),b:S.bud.filter(b=>b.g==g).reduce((s,b)=>s+b.b,0)}));
+ const gs=groups().map((g,i)=>({g,c:PX[i%PX.length],s:ex.filter(x=>{const b=bn(x.i);return b&&b.g==g}).reduce((s,x)=>s+x.a,0),b:S.bud.filter(b=>b.g==g).reduce((s,b)=>s+eb(b,mon),0)}));
  const od=ex.filter(x=>!bn(x.i)).reduce((s,x)=>s+x.a,0);if(od>0)gs.push({g:"Other",c:"#9a978e",s:od,b:0});
- const bt=S.bud.reduce((s,b)=>s+b.b,0),avg=sp/el,mx=Math.max(...per),mi=per.indexOf(mx),proj=cur?avg*dim:sp;
+ const bt=S.bud.reduce((s,b)=>s+eb(b,mon),0),avg=sp/el,mx=Math.max(...per),mi=per.indexOf(mx),proj=cur?avg*dim:sp;
  const mname=new Date(Y,M-1,1).toLocaleString("en-IN",{month:"long",year:"numeric"});
  const kp=(l,v,c)=>{const k=/Income$/.test(l)?"inc":/Spent$/.test(l)?"sp":/Savings$/.test(l)?"sav":"";return `<div class="kc"${k?` data-st="${k}" style="cursor:pointer"`:""}><div class="mu">${l}${k?" ›":""}</div><b class="${c||""}">${v}</b></div>`};
  let h=`<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><button class="s" id="insb">‹ Back</button><b style="font-size:17px">Insights · ${mname}</b></div>`;
@@ -528,7 +562,7 @@ function vIns(){
  $("v").innerHTML=h;
 }
 function vRep(){if(STAT)return vStat();if(INS)return vIns();
- const inc=sumM(S.inc),sp=sumM(S.exp),bt=S.bud.reduce((s,b)=>s+b.b,0);
+ const inc=sumM(S.inc),sp=sumM(S.exp),bt=S.bud.reduce((s,b)=>s+eb(b,mon),0);
  const spent={};S.exp.filter(x=>x.d.startsWith(mon)).forEach(x=>spent[x.i]=(spent[x.i]||0)+x.a);
  const pc=bt?Math.round(sp/bt*100):0,PAL=["var(--ac)","#3b6fd4","#c2569b","#d98a1f","#7a58c9","#d4543b"];
  const emo=g=>{g=g.toLowerCase();const m=[["emi|loan|bill|commit|insur","🏦"],["home|house|rent","🏠"],["groc|food|eat|dining|living","🛒"],["fuel|petrol|transport|travel|vehicle|car|bike","🚗"],["saving|invest|sip|fund","💰"],["health|medic","🩺"],["school|study|educat|child|kid","🎒"],["shop|personal|cosmetic|fashion","🛍️"],["fun|entertain|leisure","🎉"]];for(const[k,e]of m)if(new RegExp(k).test(g))return e;return"📦"};
@@ -536,10 +570,10 @@ function vRep(){if(STAT)return vStat();if(INS)return vIns();
  <div class="hero" data-ins="1"><span class="more">Details ›</span><div class="ring" style="--p:${Math.min(100,pc)}"><span>${pc}%</span><small>of budget</small></div>
  <div class="hs"><div data-st="inc"><small>Income</small><b>${f(inc)}</b></div><div data-st="sp"><small>Spent</small><b>${f(sp)}</b></div><div data-st="sav"><small>Savings</small><b class="${inc-sp<0?"neg":""}">${f(inc-sp)}</b></div><div data-st="left"><small>Budget left</small><b>${f(bt-sp)}</b></div></div></div>`;
  if(!S.bud.length)h+=`<div class="cd" style="text-align:center"><div style="font-size:38px">🎯</div><b>No budget yet</b><p class="mu">Add your budget items to see how much you have spent against each one.</p><button class="p" data-tab="bud">Set up my budget</button></div>`;
- groups().forEach((g,gi)=>{const it=S.bud.filter(b=>b.g==g);const gb=it.reduce((s,b)=>s+b.b,0),gs=it.reduce((s,b)=>s+(spent[b.id]||0),0);
+ groups().forEach((g,gi)=>{const it=S.bud.filter(b=>b.g==g);const gb=it.reduce((s,b)=>s+eb(b,mon),0),gs=it.reduce((s,b)=>s+(spent[b.id]||0),0);
   h+=`<div class="cd gc" style="--c:${PAL[gi%PAL.length]}"><div class="gt"><span class="ic">${emo(g)}</span><div><b>${esc(g)}</b><div class="mu">${f(gs)} of ${f(gb)}${gb>0?` · <b class="${gb-gs<0?"bad":"ok"}">${gb-gs<0?"Over by "+f(gs-gb):f(gb-gs)+" left"}</b>`:""}</div></div><span class="pct">${gb?Math.round(gs/gb*100):0}%</span></div><div class="bar"><i style="width:${gb?Math.min(100,gs/gb*100):0}%;background:${gs>gb?"var(--bad)":"var(--c)"}"></i></div>`+
-  it.map(b=>{const s=spent[b.id]||0;const st=b.b==0?["No budget","pend"]:s==0?["Pending","pend"]:s>b.b?["Over budget","over"]:s==b.b?["Paid","paid"]:["Under budget","under"];
-   const op=OPEN.has(String(b.id));return `<div class="itw"><div class="row tap" data-open="${b.id}"><span>${esc(b.n)} <span class="mu">${op?"▴":"▾"}</span><br><span class="mu sm2">Budget ${f(b.b)}</span>${b.b>0?` <span class="mu sm2">·</span> <b class="sm2 ${b.b-s<0?"bad":"ok"}">${b.b-s<0?"Over by "+f(s-b.b):f(b.b-s)+" left"}</b>`:""}</span><span style="text-align:right"><b>${f(s)}</b><br><span class="pill ${st[1]}">${st[0]}</span></span></div>${b.b>0?`<div class="ib2"><i style="width:${Math.min(100,s/b.b*100)}%;background:${s>b.b?"var(--bad)":"var(--c)"}"></i></div>`:""}${op?ents(b.id):""}</div>`}).join("")+`</div>`});
+  it.map(b=>{const s=spent[b.id]||0;const st=eb(b,mon)==0?["No budget","pend"]:s==0?["Pending","pend"]:s>eb(b,mon)?["Over budget","over"]:s==eb(b,mon)?["Paid","paid"]:["Under budget","under"];
+   const op=OPEN.has(String(b.id));return `<div class="itw"><div class="row tap" data-open="${b.id}"><span>${esc(b.n)} <span class="mu">${op?"▴":"▾"}</span><br><span class="mu sm2">Budget ${f(eb(b,mon))}</span>${eb(b,mon)>0?` <span class="mu sm2">·</span> <b class="sm2 ${eb(b,mon)-s<0?"bad":"ok"}">${eb(b,mon)-s<0?"Over by "+f(s-eb(b,mon)):f(eb(b,mon)-s)+" left"}</b>${eb(b,mon)-s<0?` <button class="mvb" data-mvto="${b.id}">⇄ Cover</button>`:""}`:""}</span><span style="text-align:right"><b>${f(s)}</b><br><span class="pill ${st[1]}">${st[0]}</span></span></div>${eb(b,mon)>0?`<div class="ib2"><i style="width:${Math.min(100,s/eb(b,mon)*100)}%;background:${s>eb(b,mon)?"var(--bad)":"var(--c)"}"></i></div>`:""}${op?ents(b.id):""}</div>`}).join("")+`</div>`});
  h+=`<button class="s" id="csv">Show CSV for this month</button>`;
  $("v").innerHTML=h;
 }
@@ -597,12 +631,13 @@ function groupSheet(i){const g=groups()[i];if(g===undefined)return;const cnt=S.b
 function vBud(){
  const tot=S.bud.reduce((s,b)=>s+b.b,0),na=S.bud.filter(b=>b.ad&&b.b).length;
  if(!S.bud.length){$("v").innerHTML=`<h2>Monthly budget</h2><div class="cd" style="text-align:center;padding:22px 16px"><div style="font-size:42px">🎯</div><b style="font-size:17px">Set up your budget</b><p class="mu">Add the things you spend on every month, like rent, groceries or an EMI, each with a monthly amount. Turn on 🔁 auto repeat for fixed bills.</p><button class="p" id="b_new">＋ Add my first item</button><button class="s" id="b_sample" style="margin-top:10px">Use sample categories</button></div>`+backupCard();return}
- let h=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0">Monthly budget</h2><button class="s" id="b_new">＋ Add item</button></div>
+ let h=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0">Monthly budget</h2><span style="display:flex;gap:8px"><button class="s" id="b_move">⇄ Move</button><button class="s" id="b_new">＋ Add item</button></span></div>
  <div class="cd" style="background:linear-gradient(135deg,var(--a1),var(--a3));color:#fff;border:0"><small style="opacity:.85">Total monthly budget</small><div style="font-size:26px;font-weight:700">${f(tot)}</div><small style="opacity:.85">${S.bud.length} items · 🔁 ${na} on auto repeat</small></div>`;
  groups().forEach((g,i)=>{const it=S.bud.filter(b=>b.g==g),PB=["var(--ac)","#3b6fd4","#c2569b","#d98a1f","#7a58c9","#d4543b"],c=PB[i%6];
   h+=`<div class="cd" style="--c:${c}"><div class="gh2"><div class="gt2"><b>${esc(g)}</b><span class="mu sm">${it.length} item${it.length==1?"":"s"} · ${f(it.reduce((s,b)=>s+b.b,0))}</span></div><button class="ib" data-bg="${i}" aria-label="Edit group">${IC.pen}</button><button class="ib" data-bga="${i}" aria-label="Add item">${IC.plus}</button></div>`+
   it.map(b=>`<div class="bi" data-bi="${b.id}"><span class="av">${esc((b.n[0]||"?").toUpperCase())}</span><div class="bn"><span class="nm">${esc(b.n)}</span>${b.ad?`<span class="rp">Repeats monthly · day ${b.ad}</span>`:""}</div><b class="am">${f(b.b)}</b><button class="ar ${b.ad?"on":""}" data-bar="${b.id}" aria-label="Auto repeat">${IC.rep}${b.ad?b.ad:""}</button></div>`).join("")+`</div>`});
-  h+=`<button class="s" id="b_new2" style="margin-bottom:12px">＋ Add item or new group</button>`+backupCard();
+  const _m=today().slice(0,7),_mv=(S.mv||[]).filter(x=>x.m==_m);if(_mv.length)h+=`<div class="cd"><b>⇄ Budget moves · ${new Date(_m+"-01T00:00").toLocaleDateString("en-IN",{month:"long"})}</b>`+_mv.map(x=>`<div class="mvr"><span class="mvt"><b>${esc((bn(x.f)||{n:"?"}).n)}</b> → <b>${esc((bn(x.t)||{n:"?"}).n)}</b></span><b class="ok">${f(x.a)}</b><button class="ib2" data-mvd="${x.id}" aria-label="Undo">✕</button></div>`).join("")+`</div>`;
+ h+=`<button class="s" id="b_new2" style="margin-bottom:12px">＋ Add item or new group</button>`+backupCard();
  $("v").innerHTML=h}
 function dl(name,txt,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click()}
 function tg(k){SEL.has(k)?SEL.delete(k):SEL.add(k);render()}
@@ -633,6 +668,9 @@ document.addEventListener("click",e=>{if(lpF){lpF=false;return}
  else if(t.id=="t_xl"){dlTrip(tripOf(TRIP))}
  else if(t.id=="stb"){STAT=null;render();window.scrollTo(0,0)}
  else if(D.spd){SPD=D.spd;render()}
+ else if(D.mvto){moveSheet(D.mvto)}
+ else if(t.id=="b_move"){moveSheet()}
+ else if(D.mvd){S.mv=(S.mv||[]).filter(x=>x.id!=D.mvd);save();render();toast("Move undone")}
  else if(t.id=="calcb"){calcSheet()}
  else if(t.id=="pickb"){pickSheet()}
  else if(D.dd!==undefined){const x=new Date();x.setDate(x.getDate()-D.dd);$("d").value=dstr(x);syncDates()}
